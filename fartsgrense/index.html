@@ -41,6 +41,10 @@ button,select{font:inherit;color:var(--ink);background:#21262d;border:1px solid 
 #start button{font-size:20px;padding:0 32px;min-height:60px;background:var(--red);border:0;font-weight:700}
 #start label{display:flex;gap:10px;align-items:center;color:var(--dim)}
 #msg{color:var(--warn)}
+#inst{display:none;background:#21262d;border:1px solid #30363d;font-size:17px;min-height:52px}
+#ios{display:none;max-width:22em;background:#161b22;border:1px solid #30363d;border-radius:14px;padding:12px 16px;text-align:left;color:var(--ink);font-size:15px}
+#ios ol{margin:6px 0 0;padding-left:1.2em}#ios li{margin:4px 0}
+#ios .share{display:inline-block;vertical-align:-3px;width:18px;height:18px}
 #avg{display:none;text-align:center;background:#161b22;border:1px solid #30363d;border-radius:14px;padding:10px 18px;min-width:min(90vw,320px)}
 #avg.on,#avg.done{display:block}
 #avg .v{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
@@ -64,6 +68,14 @@ footer .btns{display:flex;gap:8px}
   </label>
   <label><input type="checkbox" id="snd" checked style="width:22px;height:22px"> Lydvarsel</label>
   <button id="go">Start</button>
+  <button id="inst">Installer appen</button>
+  <div id="ios"><b>Installer på iPhone</b>
+    <ol>
+      <li>Trykk på Del-knappen <svg class="share" viewBox="0 0 24 24" fill="none" stroke="#4493f8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg> nederst i Safari</li>
+      <li>Bla ned og velg «Legg til på Hjem-skjerm»</li>
+      <li>Trykk «Legg til»</li>
+    </ol>
+  </div>
   <p id="msg"></p>
 </div>
 
@@ -211,6 +223,16 @@ $('go').onclick=()=>{
   keepAwake();
   $('start').style.display='none';
 };
+// Installer: Android/Chrome får ekte knapp, iPhone/Safari får instruksjoner. Skjules når appen allerede er installert.
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let deferred=null;
+if(!standalone){
+  if(isIOS)$('ios').style.display='block';
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('inst').style.display='block'});
+}
+$('inst').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('inst').style.display='none'};
+addEventListener('appinstalled',()=>{$('inst').style.display='none'});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('stop').onclick=()=>{
   if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;
