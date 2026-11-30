@@ -48,7 +48,7 @@ button,select{font:inherit;color:var(--ink);background:#21262d;border:1px solid 
 #avg .m{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
 #avg.over .v{color:var(--warn)}
 #avg .lbl{font-size:13px;color:var(--dim)}
-#avgBtn{background:#1f6feb;border:0;font-weight:600}
+#avgBtn{display:block;width:100%;min-height:88px;margin:0 0 12px;font-size:26px;background:#1f6feb;border:0;border-radius:18px;font-weight:700;touch-action:manipulation}
 #avgBtn.on{background:var(--red)}
 footer{flex-wrap:wrap}
 footer .btns{display:flex;gap:8px}
@@ -73,7 +73,8 @@ footer .btns{display:flex;gap:8px}
   <div id="avg"><div class="lbl" id="avgLbl">Snittfart</div><div class="v"><span id="avgV">–</span> <small>km/t</small></div><div class="m" id="avgM"></div></div>
   <div id="road">Venter på GPS …</div>
 </main>
-<footer><span id="gps">GPS: –</span><span id="src"></span><span class="btns"><button id="avgBtn">Mål snittfart</button><button id="stop">Stopp</button></span></footer>
+<button id="avgBtn">Mål snittfart</button>
+<footer><span id="gps">GPS: –</span><span id="src"></span><span class="btns"><button id="stop">Stopp</button></span></footer>
 
 <script>
 {
@@ -193,9 +194,9 @@ function avgShow(){
 }
 setInterval(()=>{if(avg&&!avg.stopped)avgShow()},1000);
 $('avgBtn').onclick=()=>{
-  if(avg&&!avg.stopped){avg.stopped=Date.now();avgShow();$('avg').className='done';$('avgBtn').className='';$('avgBtn').textContent='Mål snittfart';return}
+  if(avg){avg=null;$('avg').className='';$('avgBtn').className='';$('avgBtn').textContent='Mål snittfart';return} // trykk 2: stopp og nullstill
   avg={t0:Date.now(),dist:0,last:last&&Date.now()-last.t<5000?{...last,t:Date.now()}:null,stopped:null};
-  $('avg').className='on';$('avgBtn').className='on';$('avgBtn').textContent='Avslutt snitt';avgShow();
+  $('avg').className='on';$('avgBtn').className='on';$('avgBtn').textContent='Stopp og nullstill';avgShow();
 };
 
 function onErr(e){$('gps').textContent=e.code===1?'GPS: ikke tillatt':'GPS: mangler signal'}
@@ -214,7 +215,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 $('stop').onclick=()=>{
   if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;
   try{wake&&wake.release()}catch(e){}
-  document.body.classList.remove("over");curRoad=null;pending=null;if(avg&&!avg.stopped)$("avgBtn").click();
+  document.body.classList.remove("over");curRoad=null;pending=null;if(avg)$("avgBtn").click();
   $('start').style.display='flex';
 };
 }
